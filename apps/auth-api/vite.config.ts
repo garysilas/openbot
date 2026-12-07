@@ -44,6 +44,8 @@ export default defineConfig(({ command }) => {
       port,
       strictPort: true,
       allowedHosts: [".openbot.localhost", ".trycloudflare.com"],
+      watch:
+        process.env.CHOKIDAR_USEPOLLING === "1" ? { usePolling: true, useFsEvents: false, interval: 1_000 } : undefined,
     },
     plugins: [
       developmentLanGuard(),

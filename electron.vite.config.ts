@@ -9,7 +9,10 @@ import { devWorktree } from "./scripts/dev-worktree-vite-plugin";
 
 const rendererPort = readRendererPort(process.env.OPENBOT_DEV_RENDERER_PORT);
 
-const devWatch = { exclude: ["**/node_modules/**"] };
+const devWatch = {
+  exclude: ["**/node_modules/**"],
+  ...(process.env.CHOKIDAR_USEPOLLING === "1" ? { chokidar: { usePolling: true, interval: 1_000 } } : {}),
+};
 
 const benchBuild = process.env.OPENBOT_BENCH_BUILD === "1";
 const perfProbesDefine = { __OPENBOT_PERF_PROBES__: JSON.stringify(benchBuild) };
@@ -93,7 +96,11 @@ export default defineConfig({
     resolve: {
       dedupe: ["solid-js", "@solidjs/web"],
     },
-    ...(rendererPort ? { server: { port: rendererPort, strictPort: true } } : {}),
+    server: {
+      ...(rendererPort ? { port: rendererPort, strictPort: true } : {}),
+      watch:
+        process.env.CHOKIDAR_USEPOLLING === "1" ? { usePolling: true, useFsEvents: false, interval: 1_000 } : undefined,
+    },
     build: {
       rollupOptions: {
         input: {
